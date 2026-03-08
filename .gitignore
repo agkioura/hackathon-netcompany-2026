@@ -1,5 +1,5 @@
-server/venv/
-server/.env
+Server/venv/
+Server/.env
 Server/app/__pycache__
 
-client/node_modules/
+Client/node_modules/
