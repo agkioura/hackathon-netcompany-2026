@@ -1,11 +1,17 @@
-from flask import Blueprint, jsonify
+from flask import Blueprint, jsonify, request
+from . import mongo
 
 main = Blueprint("main", __name__)
 
-@main.route("/")
-def landing():
-    return "Hello World"
+@main.route("/api/songList")
+def songList(methods=["GET"]):
+    songs = mongo.cx.test.songs.find({})
+    list = []
+    for song in songs:
+        list.append(song)
+    
+    return jsonify(songsList = list)
 
-@main.route("/test")
-def test():
-    return "This is another endpoint"
+@main.route("/api/song/<int:song_id>")
+def song(song_id):
+    return f"song id{song_id}"
