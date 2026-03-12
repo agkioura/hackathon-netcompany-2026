@@ -15,3 +15,12 @@ def songList(methods=["GET"]):
 @main.route("/api/song/<int:song_id>")
 def song(song_id):
     return f"song id{song_id}"
+
+@main.route("/api/llm/<string:message>", methods=['GET'])
+def response_by_llm(message):
+    response={
+        "role":"Guitar Teacher",
+        "content": f"Response for message: {message}"
+    }
+
+    return jsonify(response)
