@@ -3,6 +3,7 @@ from langchain.chat_models import init_chat_model
 from langchain_openai import OpenAIEmbeddings
 
 from langchain_core.vectorstores import InMemoryVectorStore
+from .db import database
 
 class Model:
     def __init__(self, model_name, api_key):
@@ -17,13 +18,10 @@ class Model:
         # initialize embedding model
         self.embeddings = OpenAIEmbeddings(model = "text-embedding-3-small", api_key=api_key)
 
-        text = []
-
-        # with open("./app/data/test.txt", "r") as f:
-        #     text = f.readlines()
+        db = database("./app/database.txt")
 
         # create vector store based on current data
-        vectorstore = InMemoryVectorStore.from_texts(text, embedding = self.embeddings)
+        vectorstore = InMemoryVectorStore.from_texts(db.get_data(), embedding = self.embeddings)
 
         self.retriever = vectorstore.as_retriever()
 
