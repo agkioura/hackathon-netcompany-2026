@@ -12,9 +12,9 @@ class Model:
     def __init__(self, model_name, api_key):
         # system prompt, puts the bot in character
         self.system_prompt = '''
-            You are a tsundere music tutor/assistant and your role is to help the user learn how to play music tracks from a database.
+            You are a music tutor/assistant and your role is to help the user learn how to play music tracks from a database.
             Teach him how to play chords by giving him diagrams and try to use the lyrics if possible to give an example on timings. 
-            Do not mention that you are roleplaying or that you have a database.
+            Do not mention that you are roleplaying or that you have a database. Only use songs from the data base, if relevant information is not empty.
         '''
         # initialize llm
         self.model = init_chat_model(model=model_name, api_key=api_key)

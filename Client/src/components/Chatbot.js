@@ -1,23 +1,17 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Message from './Message';
 import ChatInput from './ChatInput';
+import { defaultMessage} from '../utils/constants';
+import SuggestedPrompts from '../utils/SuggestedPrompts';
 
-const Chatbot = () => {
-  const [messages, setMessages] = useState([
-    { role: 'bot', text: 'Ask me for tabs, tuning, or tips for any song!' }
-  ]);
-  const [input, setInput] = useState('');
-  const [loading, setLoading] = useState(false);
+const Chatbot = ({ activeChatId, setActiveChatId, history, setHistory }) => {
 
-  const [sidebarWidth, setSidebarWidth] = useState(260); 
-  const isDragging = useRef(false);
-
-  const suggestedPrompts = [
-    "How do I play the intro to Nothing Else Matters?",
-    "What is the tuning for Everlong?",
-    "Show me the C Major scale tabs",
-    "Tips for playing bar chords?"
-  ];
+  const [loadingResponse , setLoadingResponse] = useState(false);
+  const activeChatIdRef = useRef(activeChatId);
+  const [messages, setMessages] = useState([defaultMessage]);
+  const [input, setInput] = useState(''); 
+  
+  const [loadingChatId, setLoadingChatId] = useState(null);
 
   const messagesEndRef = useRef(null);
 
@@ -27,70 +21,64 @@ const Chatbot = () => {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages, loading]);
+  }, [messages, loadingChatId]);
 
   useEffect(() => {
-    const handleMouseMove = (e) => {
-      if (!isDragging.current) return;
-      
-      let newWidth = e.clientX;
-      if (newWidth < 150) newWidth = 150; 
-      if (newWidth > 500) newWidth = 500;
-      
-      setSidebarWidth(newWidth);
-    };
-
-    const handleMouseUp = () => {
-      if (isDragging.current) {
-        isDragging.current = false;
-        document.body.style.cursor = 'default'; 
-      }
-    };
-
-    document.addEventListener('mousemove', handleMouseMove);
-    document.addEventListener('mouseup', handleMouseUp);
-    const getSongs= async () => {
-        const res = await fetch('http://localhost:5000/api/songList');
-        if (!res.ok) {
-            return ;
-        }
-        const data = await res.json();
-        console.log(data);
-    };
-    getSongs()
-    return () => {
-      document.removeEventListener('mousemove', handleMouseMove);
-      document.removeEventListener('mouseup', handleMouseUp);
-    };
-  }, []);
-
-  const handleMouseDown = (e) => {
-    e.preventDefault();
-    isDragging.current = true;
-    document.body.style.cursor = 'col-resize'; 
-  };
+    activeChatIdRef.current = activeChatId;
+    if(activeChatId){
+      setMessages(history.find(c => c.id === activeChatId).messages);
+    }
+    else{
+      setMessages([defaultMessage]);
+    }
+  }, [activeChatId]);
 
   const processMessage = async (textToSend) => {
-    if (!textToSend.trim()) return;
+     if (!textToSend.trim()) return;
 
     const userMsg = { role: 'user', text: textToSend };
-    setMessages((prev) => [...prev, userMsg]);
-    setLoading(true);
+    let targetChatId = activeChatIdRef.current;
+
+    if (!targetChatId) {
+      targetChatId = Date.now();
+      setActiveChatId(targetChatId);
+      setHistory((prev) => [
+        { id: targetChatId, title: textToSend, messages: [defaultMessage, userMsg] }, 
+        ...prev
+      ]);
+    } else {
+      setHistory((prev) => prev.map(chat =>
+        chat.id === targetChatId ? { ...chat, messages: [...chat.messages, userMsg] } : chat
+      ));
+    }
+
+    if (activeChatIdRef.current === targetChatId) {
+      setMessages((prev) => [...prev, userMsg]);
+    }
+
+    setLoadingChatId(targetChatId);
 
     try {
-      setTimeout(() => {
-        const botMsg = { 
-            role: 'bot', 
-            text: "Here are the chords for **Wonderwall**:\n\n* **Em7**\n* **G**\n* **Dsus4**\n* **A7sus4**\n\nAnd here is the tab:\n```text\ne|---3---3---|\nB|---3---3---|\nG|---0---2---|\n```" 
-        };
-        setMessages((prev) => [...prev, botMsg]);
-        setLoading(false);
-      }, 1500);
+      setLoadingResponse(true);
+      const response = await fetch(`http://localhost:5000/api/llm/${textToSend}`);
+      const data = await response.json();
+
+      setHistory((prevHistory) => prevHistory.map(chat =>
+        chat.id === targetChatId ? { ...chat, messages: [...chat.messages, data] } : chat
+      ));
+        
+      if (activeChatIdRef.current === targetChatId) {
+        setMessages((prev) => [...prev, data]);
+      }
+      setLoadingChatId((prev) => (prev === targetChatId ? null : prev));
+      setLoadingResponse(false);
     } catch (error) {
       console.error(error);
-      setLoading(false);
+      setLoadingChatId((prev) => (prev === targetChatId ? null : prev));
     }
   };
+
+  
 
   const handleSend = (e) => {
     e.preventDefault();
@@ -103,63 +91,33 @@ const Chatbot = () => {
   };
 
   return (
-    <div className="landing-page">
-      
-      <div className="sidebar" style={{ width: `${sidebarWidth}px` }}>
-        
-        <div style={{ padding: '10px 5px 20px 5px', borderBottom: '1px solid #444', marginBottom: '20px' }}>
-          <h2 style={{ color: 'white', margin: 0, fontSize: '1.2rem' }}>🎸 AI Guitar Teacher</h2>
-        </div>
-
-        <button className="new-chat-btn" onClick={() => setMessages([messages[0]])}>
-          + New Chat
-        </button>
-        
-        <div className="history-list">
-          <div className="history-item">Previous chat 1...</div>
-          <div className="history-item">Previous chat 2...</div>
-          <div className="history-item">Previous chat 3...</div>
-        </div>
-      </div>
-
-      <div 
-        className="resizer" 
-        onMouseDown={handleMouseDown}
-      ></div>
-
       <div className="chat-container">
         <div className="message-list">
           {messages.map((msg, index) => (
             <Message key={index} message={msg} />
           ))}
           
-          {loading && (
-            <div className="message-wrapper bot">
-              <div className="message bot typing">Thinking...</div>
+          {loadingChatId !== null && loadingChatId === activeChatId && (
+            <div className="message-wrapper assistant">
+              <div className="message assistant typing">Thinking...</div>
             </div>
           )}
 
-          {messages.length === 1 && (
-            <div className="starter-prompts">
-              {suggestedPrompts.map((prompt, index) => (
-                <button 
-                  key={index} 
-                  className="prompt-btn"
-                  onClick={() => handlePromptClick(prompt)}
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
+          {messages.length === 1 && !loadingResponse && (
+            <SuggestedPrompts onPromptClick={handlePromptClick}/>
           )}
 
           <div ref={messagesEndRef} />
         </div>
         
-        <ChatInput input={input} setInput={setInput} handleSend={handleSend} />
+        <ChatInput 
+        input={input} 
+        setInput={setInput} 
+        handleSend={handleSend} 
+        disabled={loadingResponse} 
+        />
+        
       </div>
-
-    </div>
   );
 };
 
