@@ -34,7 +34,7 @@ class Model:
             documents = []
             ids = []
             for i, row in data.iterrows():
-                text = f"{row["song_title"]} by {row["artist"]}\n{row["data"]}\n"
+                text = f"{row["song_title"]} by {row["artist"]} in the key of {row["key"]}\n{row["data"]}\n"
                 doc = Document(page_content = text, metadata = {"id": i})
                 documents.append(doc)
                 ids.append(str(i))
