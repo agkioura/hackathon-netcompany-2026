@@ -63,13 +63,13 @@ const Chatbot = ({ activeChatId, setActiveChatId, history, setHistory }) => {
       const response = await fetch(`http://localhost:5000/api/llm/${textToSend}`);
       const data = await response.json();
 
-      setHistory((prevHistory) => prevHistory.map(chat =>
-        chat.id === targetChatId ? { ...chat, messages: [...chat.messages, data] } : chat
-      ));
+        setHistory((prevHistory) => prevHistory.map(chat =>
+          chat.id === targetChatId ? { ...chat, messages: [...chat.messages, data] } : chat
+        ));
         
-      if (activeChatIdRef.current === targetChatId) {
-        setMessages((prev) => [...prev, data]);
-      }
+        if (activeChatIdRef.current === targetChatId) {
+          setMessages((prev) => [...prev, data]);
+        }
       setLoadingChatId((prev) => (prev === targetChatId ? null : prev));
       setLoadingResponse(false);
     } catch (error) {
