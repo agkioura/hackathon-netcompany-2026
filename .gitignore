@@ -1,5 +1,6 @@
 Server/venv/
 Server/.env
 Server/app/__pycache__
+Server/app/data/
 
 Client/node_modules/
