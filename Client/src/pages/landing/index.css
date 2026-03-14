@@ -1,0 +1,327 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-sidebar: #f9f9f9;
+  --bg-sidebar-hover: #e5e5e5;
+  --border-sidebar: #ddd;
+  --text-sidebar: #333;
+  
+  --bg-main: #ffffff;
+  --bg-chat-area: #f4f7f6;
+  --text-main: #333;
+  
+  --bg-bot-bubble: #e9ecef;
+  --bg-user-bubble: #007bff;
+  --text-user-bubble: #ffffff;
+  
+  --bg-input: #ffffff;
+  --border-input: #ddd;
+  --resizer-color: #ccc;
+}
+
+[data-theme='dark'] {
+  --bg-sidebar: #202123;
+  --bg-sidebar-hover: #2A2B32;
+  --border-sidebar: #444;
+  --text-sidebar: #ececf1;
+  
+  --bg-main: #343541;
+  --bg-chat-area: #343541;
+  --text-main: #ececf1;
+  
+  --bg-bot-bubble: #444654;
+  --bg-user-bubble: #007bff;
+  --text-user-bubble: #ffffff;
+  
+  --bg-input: #40414f;
+  --border-input: #565869;
+  --resizer-color: #000;
+}
+
+.landing-page {
+  display: flex;
+  flex-direction: row; 
+  height: 100vh; 
+  width: 100vw;  
+  background-color: var(--bg-main); 
+  color: var(--text-main);
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  overflow: hidden; 
+  transition: background-color 0.3s, color 0.3s;
+}
+
+.sidebar {
+  background-color: var(--bg-sidebar);
+  display: flex;
+  flex-direction: column;
+  padding: 10px;
+  flex-shrink: 0;
+  transition: background-color 0.3s;
+}
+
+.resizer {
+  width: 5px; 
+  background-color: var(--resizer-color); 
+  cursor: col-resize; 
+  flex-shrink: 0;
+  transition: background-color 0.2s;
+}
+
+.resizer:hover, .resizer:active {
+  background-color: #007bff; 
+}
+
+.new-chat-btn, .theme-toggle-btn {
+  background-color: transparent;
+  border: 1px solid var(--border-sidebar);
+  color: var(--text-sidebar);
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  text-align: left;
+  font-size: 14px;
+  margin-bottom: 20px;
+  transition: background-color 0.2s;
+}
+
+.new-chat-btn:hover, .theme-toggle-btn:hover {
+  background-color: var(--bg-sidebar-hover);
+}
+
+.history-list {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  overflow-y: auto;
+}
+
+.history-item {
+  color: var(--text-sidebar);
+  padding: 12px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+}
+
+.history-item:hover {
+  background-color: var(--bg-sidebar-hover) !important;
+}
+
+.chat-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-grow: 1;
+}
+
+.chat-actions {
+  display: flex;
+  gap: 5px;
+  opacity: 0; 
+  transition: opacity 0.2s;
+}
+
+.history-item:hover .chat-actions {
+  opacity: 1;
+}
+
+.chat-actions button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px;
+  border-radius: 4px;
+  color: var(--text-sidebar);
+}
+
+.chat-actions button:hover {
+  background-color: var(--border-sidebar);
+}
+
+.edit-mode {
+  display: flex;
+  width: 100%;
+  gap: 5px;
+}
+
+.edit-mode input {
+  flex-grow: 1;
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-sidebar);
+  border-radius: 4px;
+  padding: 4px 8px;
+  outline: none;
+  font-size: 14px;
+}
+
+.edit-mode button {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.chat-container {
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1; 
+  background-color: var(--bg-main);
+}
+
+.message-list {
+  flex-grow: 1;
+  padding: 20px 5%; 
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  background-color: var(--bg-chat-area);
+  transition: background-color 0.3s;
+}
+
+.message-wrapper {
+  display: flex;
+  width: 100%;
+}
+
+.message-wrapper.user {
+  justify-content: flex-end;
+}
+
+.message-wrapper.assistant {
+  justify-content: flex-start;
+}
+
+.message {
+  padding: 12px 18px;
+  border-radius: 20px;
+  max-width: 75%;
+  line-height: 1.5;
+  font-size: 16px;
+  word-wrap: break-word;
+}
+
+.message.user {
+  background-color: var(--bg-user-bubble);
+  color: var(--text-user-bubble);
+  border-bottom-right-radius: 4px;
+}
+
+.message.assistant {
+  background-color: var(--bg-bot-bubble);
+  color: var(--text-main);
+  border-bottom-left-radius: 4px;
+  white-space: pre-wrap; 
+}
+
+.message.typing {
+  font-style: italic;
+  color: #888;
+}
+
+.starter-prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.prompt-btn {
+  background-color: var(--bg-main);
+  border: 1px solid var(--border-input);
+  padding: 10px 15px;
+  border-radius: 20px;
+  cursor: pointer;
+  font-size: 14px;
+  color: var(--text-main);
+  transition: all 0.2s;
+}
+
+.prompt-btn:hover {
+  border-color: #007bff;
+  color: #007bff;
+  background-color: rgba(0, 123, 255, 0.1);
+}
+
+.input-area {
+  display: flex;
+  padding: 20px 5%; 
+  background-color: var(--bg-main);
+  border-top: 1px solid var(--border-input);
+  flex-shrink: 0; 
+  transition: background-color 0.3s, border-top 0.3s;
+}
+
+.input-area input {
+  flex-grow: 1;
+  padding: 15px;
+  background-color: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: 30px;
+  outline: none;
+  font-size: 16px;
+  transition: border-color 0.2s;
+}
+
+.input-area input:focus {
+  border-color: #007bff;
+}
+
+.input-area button {
+  margin-left: 15px;
+  padding: 0 25px;
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 16px;
+  transition: background-color 0.2s;
+}
+
+.input-area button:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.input-area button:disabled {
+  background-color: #6c757d;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.message p {
+  margin: 0 0 10px 0; 
+}
+
+.message p:last-child {
+  margin-bottom: 0; 
+}
+
+.message pre {
+  background-color: rgba(0, 0, 0, 0.15); 
+  padding: 10px;
+  border-radius: 6px;
+  overflow-x: auto; 
+  font-family: 'Courier New', Courier, monospace;
+  margin: 10px 0;
+}
+
+.message strong {
+  color: #007bff; 
+}
