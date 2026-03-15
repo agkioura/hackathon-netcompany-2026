@@ -1,5 +1,4 @@
 from flask import Blueprint, jsonify
-from . import mongo
 from . import model
 
 main = Blueprint("main", __name__)
