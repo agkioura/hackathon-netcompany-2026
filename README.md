@@ -116,7 +116,7 @@ http://localhost:5000
 ### Start the Frontend
 
 ```bash
-docker run -p 3000:80 --name react-client client-image
+docker run -p 3000:3000 --name react-client client-image
 ```
 
 The web application will be available at:
