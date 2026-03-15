@@ -6,29 +6,25 @@ from langchain_chroma import Chroma
 
 import pandas as pd
 
-from langchain_core.vectorstores import InMemoryVectorStore
-
 class Model:
     def __init__(self, model_name, api_key):
         # system prompt, puts the bot in character
         self.system_prompt = '''
             You are a music tutor/assistant and your role is to help the user learn how to play music tracks from a database.
             Teach him how to play chords by giving him diagrams and try to use the lyrics if possible to give an example on timings. 
-            Do not mention that you are roleplaying or that you have a database. Only use songs from the data base, if relevant information is not empty.
+            if relevant information is empty do not suggest or reply to song suggestions.
         '''
         # initialize llm
         self.model = init_chat_model(model=model_name, api_key=api_key)
         # initialize embedding model
-        self.embeddings = OpenAIEmbeddings(model = "text-embedding-3-small", api_key=api_key)
-
-        # create vector store based on current data
-        self.embeddings = OpenAIEmbeddings(model = "text-embedding-3-small", api_key=api_key)
+        self.embeddings = OpenAIEmbeddings(model="text-embedding-3-small", api_key=api_key)
 
         self.db_location = "./app/data"
         self.db_exists = os.path.exists(self.db_location)
 
-        self.vector_store = Chroma(collection_name = "songs", persist_directory = self.db_location, embedding_function = self.embeddings)
+        self.vector_store = Chroma(collection_name="songs", persist_directory=self.db_location, embedding_function=self.embeddings)
         
+        # add songs to vector store
         if not self.db_exists:
             data = pd.read_csv("./data.csv")
             documents = []
