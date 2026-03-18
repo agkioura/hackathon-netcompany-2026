@@ -1,23 +1,46 @@
 import os
-from langchain.chat_models import init_chat_model
-from langchain_openai import OpenAIEmbeddings
-from langchain_core.documents import Document
+
+from langchain_ollama import ChatOllama
+from langchain_core.prompts import ChatPromptTemplate
+
+from langchain_ollama import OllamaEmbeddings
 from langchain_chroma import Chroma
+from langchain_core.documents import Document
 
 import pandas as pd
 
 class Model:
     def __init__(self, model_name, api_key):
-        # system prompt, puts the bot in character
-        self.system_prompt = '''
-            You are a music tutor/assistant and your role is to help the user learn how to play music tracks from a database.
-            Teach him how to play chords by giving him diagrams and try to use the lyrics if possible to give an example on timings. 
-            if relevant information is empty do not suggest or reply to song suggestions.
-        '''
         # initialize llm
-        self.model = init_chat_model(model=model_name, api_key=api_key)
+        self.model = ChatOllama(
+            base_url="https://ollama.com",
+            model=model_name,
+            client_kwargs={
+                "headers" :{
+                    "Authorization": f"Bearer {api_key}"
+                }
+            }
+        )
+        # system prompt, puts the bot in character
+        template = """
+        You are a music tutor/assistant and your role is to help the user learn how to play music tracks from a database.
+        Teach him how to play chords by giving him diagrams and try to use the lyrics if possible to give an example on timings. 
+        if relevant information is empty do not suggest or reply to song suggestions.
+
+        relevant information: 
+        {relevant_information}
+
+        ##################################
+        User: {message}
+        ##################################
+        """
+
+        prompt = ChatPromptTemplate.from_template(template)
+
+        self.chain = prompt | self.model
+
         # initialize embedding model
-        self.embeddings = OpenAIEmbeddings(model="text-embedding-3-small", api_key=api_key)
+        self.embeddings = OllamaEmbeddings(model="nomic-embed-text:v1.5")
 
         self.db_location = "./app/data"
         self.db_exists = os.path.exists(self.db_location)
@@ -45,7 +68,6 @@ class Model:
 
         self.retriever = self.vector_store.as_retriever(search_kwargs = {"k":1})
 
-
     def createResponse(self, message):
         try:
             # use retriever to get relevant information based on the user's message
@@ -54,15 +76,10 @@ class Model:
             relevant_information = ""
             for entry in retrieved_documents:
                 relevant_information += entry.page_content + "\n"
-
             # get the llm's response based on the system prompt and the retrieved data
-            response = self.model.invoke([
-                {"role": "system", "content": self.system_prompt},
-                {"role": "system", "content": "relevant information: \n" + relevant_information},
-                {"role": "user", "content": "The user said: " + message}
-            ])
-            
+            response = self.chain.invoke({"relevant_information": relevant_information, "message": message})
+            print(response)
             return { "role": "assistant", "content": response.content }
         except Exception as e:
             print(e)
-            return {}
+            return {"error": str(e)}

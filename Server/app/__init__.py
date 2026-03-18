@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # create model object
-model = Model("gpt-4.1", os.getenv("OPENAI_KEY") or "YOUR API KEY")
+model = Model("deepseek-v3.1:671b-cloud", os.getenv("API_KEY") or "YOUR API KEY")
 
 def create_app():
     # initialize flask app and enable cors
